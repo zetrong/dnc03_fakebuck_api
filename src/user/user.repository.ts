@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '../persistence/generated/prisma/client.js';
 import { PrismaService } from '../persistence/prisma.service.js';
+import { EmailAlreadyRegisteredError } from './user.errors.js';
 import type { User } from './user.types.js';
 
 export type CreateUserData = {
@@ -24,7 +26,27 @@ const userSelect = {
 export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: CreateUserData): Promise<User> {
-    return this.prisma.user.create({ data, select: userSelect });
+  async existsByEmail(email: string): Promise<boolean> {
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    return user !== null;
+  }
+
+  async create(data: CreateUserData): Promise<User> {
+    try {
+      return await this.prisma.user.create({ data, select: userSelect });
+    } catch (error) {
+      // P2002 is a unique constraint violation; email is the only unique
+      // column besides the generated id.
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new EmailAlreadyRegisteredError();
+      }
+      throw error;
+    }
   }
 }
