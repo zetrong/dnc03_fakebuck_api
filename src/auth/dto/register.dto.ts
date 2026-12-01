@@ -5,4 +5,4 @@ export const registerSchema = z.object({
   password: z.string().min(8).max(72),
 });
 
-export type Register = z.infer<typeof registerSchema>;
+export type RegisterDto =z.infer<typeof registerSchema>;
