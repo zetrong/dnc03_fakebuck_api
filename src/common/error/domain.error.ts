@@ -1,5 +1,6 @@
 /** Every DomainError code. API clients rely on these, so don't rename them. */
-export type DomainErrorCode = 'EMAIL_ALREADY_REGISTERED';
+export type DomainErrorCode =
+  'EMAIL_ALREADY_REGISTERED' | 'INVALID_CREDENTIALS';
 
 /**
  * A business rule was broken. Knows nothing about HTTP: the

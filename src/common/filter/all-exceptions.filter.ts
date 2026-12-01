@@ -17,6 +17,7 @@ type ErrorBody = {
 // so adding one to DomainErrorCode fails to compile until it is here.
 const domainErrorStatuses: Record<DomainErrorCode, HttpStatus> = {
   EMAIL_ALREADY_REGISTERED: HttpStatus.CONFLICT,
+  INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
 };
 
 @Catch()
