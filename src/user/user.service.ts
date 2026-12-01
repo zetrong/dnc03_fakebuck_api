@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { HashService } from '../hash/hash.service.js';
 import { EmailAlreadyRegisteredError } from './user.errors.js';
 import { UserRepository } from './user.repository.js';
+import type { User } from './user.types.js';
 
 export type CreateUserInput = {
   email: string;
@@ -15,9 +16,7 @@ export class UserService {
     private readonly userRepository: UserRepository,
   ) {}
 
-  async create({ email, password }: CreateUserInput) {
-    // Checked first so a taken email skips the slow hash. The repository
-    // still guards against two requests racing past this check.
+  async create({ email, password }: CreateUserInput): Promise<User> {
     if (await this.userRepository.existsByEmail(email)) {
       throw new EmailAlreadyRegisteredError();
     }
