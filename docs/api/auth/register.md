@@ -117,6 +117,7 @@ error ทุกกรณีห่ออยู่ใน key `error`
 
 | กรณี                                          | `field`    | `code`           | `message`                                              |
 | -------------------------------------------- | ---------- | ---------------- | ------------------------------------------------------ |
+| ไม่มี body หรือ body ไม่ใช่ JSON object        | `""`       | `invalid_type`   | `Request body is required`                             |
 | ไม่ส่ง `email` หรือส่งมาไม่ใช่ string             | `email`    | `invalid_type`   | `Email is required`                                    |
 | อีเมลผิดรูปแบบ                                  | `email`    | `invalid_format` | `Invalid email address`                                |
 | ไม่ส่ง `password` หรือส่งมาไม่ใช่ string          | `password` | `invalid_type`   | `Password is required`                                 |
