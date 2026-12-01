@@ -6,6 +6,7 @@ export const registerSchema = z.object(
       .string('Email is required')
       .trim()
       .toLowerCase()
+      .max(254, 'Email must be at most 254 characters')
       .pipe(z.email('Invalid email address')),
     password: z
       .string('Password is required')
