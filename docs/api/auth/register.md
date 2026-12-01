@@ -15,7 +15,7 @@ Content-Type: application/json
 
 | Field      | Type   | Required | กฎ                                                          |
 | ---------- | ------ | -------- | ----------------------------------------------------------- |
-| `email`    | string | ✅       | รูปแบบอีเมลที่ถูกต้อง ระบบตัดช่องว่างหน้าหลังและแปลงเป็นตัวพิมพ์เล็กก่อนตรวจ |
+| `email`    | string | ✅       | รูปแบบอีเมลที่ถูกต้อง ยาวไม่เกิน 254 ตัวอักษร ระบบตัดช่องว่างหน้าหลังและแปลงเป็นตัวพิมพ์เล็กก่อนตรวจ |
 | `password` | string | ✅       | ยาว 8–72 ตัวอักษร ใช้ได้เฉพาะ `A-Z` `a-z` `0-9` และ `*` `_` `!` ห้ามมีช่องว่าง |
 
 field อื่นที่ไม่อยู่ในตารางจะถูกตัดทิ้ง ไม่ทำให้ request error
@@ -117,6 +117,7 @@ error ทุกกรณีห่ออยู่ใน key `error`
 | -------------------------------------------- | ---------- | ---------------- | ------------------------------------------------------ |
 | ไม่มี body หรือ body ไม่ใช่ JSON object        | `""`       | `invalid_type`   | `Request body is required`                             |
 | ไม่ส่ง `email` หรือส่งมาไม่ใช่ string             | `email`    | `invalid_type`   | `Email is required`                                    |
+| อีเมลยาวเกิน 254 ตัวอักษร                        | `email`    | `too_big`        | `Email must be at most 254 characters`                 |
 | อีเมลผิดรูปแบบ                                  | `email`    | `invalid_format` | `Invalid email address`                                |
 | ไม่ส่ง `password` หรือส่งมาไม่ใช่ string          | `password` | `invalid_type`   | `Password is required`                                 |
 | รหัสผ่านสั้นกว่า 8 ตัว                             | `password` | `too_small`      | `Password must be at least 8 characters`               |
