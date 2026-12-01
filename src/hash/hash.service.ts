@@ -7,4 +7,9 @@ export class HashService {
   hash(plain: string): Promise<string> {
     return argon2.hash(plain);
   }
+
+  /** Whether `plain` is the value that produced `hash`. */
+  verify(hash: string, plain: string): Promise<boolean> {
+    return argon2.verify(hash, plain);
+  }
 }

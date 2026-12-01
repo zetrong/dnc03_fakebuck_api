@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { UserRepository } from './user.repository.js';
-import type { User } from './user.types.js';
+import type { User, UserCredentials } from './user.types.js';
 
 export type CreateUserInput = {
   email: string;
@@ -13,6 +13,10 @@ export class UserService {
 
   existsByEmail(email: string): Promise<boolean> {
     return this.userRepository.existsByEmail(email);
+  }
+
+  findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
+    return this.userRepository.findCredentialsByEmail(email);
   }
 
   /** Throws EmailAlreadyRegisteredError when the email is taken. */

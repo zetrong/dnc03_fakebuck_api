@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { isUniqueConstraintError } from '../persistence/prisma.errors.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import { EmailAlreadyRegisteredError } from './user.errors.js';
-import type { User } from './user.types.js';
+import type { User, UserCredentials } from './user.types.js';
 
 export type CreateUserData = {
   email: string;
@@ -32,6 +32,13 @@ export class UserRepository {
       select: { id: true },
     });
     return user !== null;
+  }
+
+  findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
+    return this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true, passwordHash: true },
+    });
   }
 
   async create(data: CreateUserData): Promise<User> {

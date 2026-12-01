@@ -8,3 +8,9 @@ export type User = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+/** What login needs to check a password. Never send it to clients. */
+export type UserCredentials = {
+  id: string;
+  passwordHash: string;
+};
