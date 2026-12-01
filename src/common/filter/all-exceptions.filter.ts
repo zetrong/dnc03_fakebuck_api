@@ -7,15 +7,15 @@ import {
   Logger,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
-import { DomainError } from '../error/domain.error.js';
+import { DomainError, type DomainErrorCode } from '../error/domain.error.js';
 
 type ErrorBody = {
   error: { code: string; message: string; details?: unknown[] };
 };
 
-// The HTTP status of each DomainError code. A code missing here
-// answers 422.
-const domainErrorStatuses: Record<string, HttpStatus> = {
+// The HTTP status of each DomainError code. Every code must be listed,
+// so adding one to DomainErrorCode fails to compile until it is here.
+const domainErrorStatuses: Record<DomainErrorCode, HttpStatus> = {
   EMAIL_ALREADY_REGISTERED: HttpStatus.CONFLICT,
 };
 
@@ -31,8 +31,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       exception instanceof HttpException
         ? exception.getStatus()
         : exception instanceof DomainError
-          ? (domainErrorStatuses[exception.code] ??
-            HttpStatus.UNPROCESSABLE_ENTITY)
+          ? domainErrorStatuses[exception.code]
           : HttpStatus.INTERNAL_SERVER_ERROR;
 
     httpAdapter.reply(

@@ -1,3 +1,6 @@
+/** Every DomainError code. API clients rely on these, so don't rename them. */
+export type DomainErrorCode = 'EMAIL_ALREADY_REGISTERED';
+
 /**
  * A business rule was broken. Knows nothing about HTTP: the
  * AllExceptionsFilter maps each code to a status code.
@@ -5,7 +8,7 @@
  * The message reaches API clients, so keep internal details out of it.
  */
 export abstract class DomainError extends Error {
-  abstract readonly code: string;
+  abstract readonly code: DomainErrorCode;
 
   constructor(message: string) {
     super(message);
