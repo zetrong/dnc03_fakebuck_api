@@ -7,9 +7,16 @@ import {
   Logger,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import { DomainError } from '../error/domain.error.js';
 
 type ErrorBody = {
   error: { code: string; message: string; details?: unknown[] };
+};
+
+// The HTTP status of each DomainError code. A code missing here
+// answers 422.
+const domainErrorStatuses: Record<string, HttpStatus> = {
+  EMAIL_ALREADY_REGISTERED: HttpStatus.CONFLICT,
 };
 
 @Catch()
@@ -23,7 +30,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const status =
       exception instanceof HttpException
         ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
+        : exception instanceof DomainError
+          ? (domainErrorStatuses[exception.code] ??
+            HttpStatus.UNPROCESSABLE_ENTITY)
+          : HttpStatus.INTERNAL_SERVER_ERROR;
 
     httpAdapter.reply(
       host.switchToHttp().getResponse(),
@@ -33,6 +43,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
   }
 
   private toBody(exception: unknown, status: number): ErrorBody {
+    if (exception instanceof DomainError) {
+      return { error: { code: exception.code, message: exception.message } };
+    }
+
     // Unknown errors and 500s may carry internal details: log them and
     // answer with a generic message.
     if (
