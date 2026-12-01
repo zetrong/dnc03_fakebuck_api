@@ -2,7 +2,7 @@
 
 สมัครสมาชิกด้วยอีเมลและรหัสผ่าน
 
-> **สถานะ:** ยังไม่เสร็จ endpoint นี้ตรวจ request body ได้แล้ว แต่ยังไม่บันทึกผู้ใช้ ตอนนี้ request ที่ผ่านการตรวจจะได้ `501 Not Implemented` ส่วน `201` และ `409` ด้านล่างเป็นพฤติกรรมที่วางแผนไว้ รูปแบบ error ที่ห่อด้วย key `error` ก็ยังไม่ได้ทำในโค้ด ตอนนี้ server ยังตอบ error ในรูปแบบเริ่มต้นของ NestJS (`{ statusCode, message, error }`)
+> **สถานะ:** ยังไม่เสร็จ endpoint นี้ตรวจ request body ได้แล้ว แต่ยังไม่บันทึกผู้ใช้ ตอนนี้ request ที่ผ่านการตรวจจะได้ `501 Not Implemented` ส่วน `201` และ `409` ด้านล่างเป็นพฤติกรรมที่วางแผนไว้ รูปแบบ error ที่ห่อด้วย key `error` ใช้งานได้แล้วทุกกรณี
 
 ## Endpoint
 
@@ -136,6 +136,17 @@ error ทุกกรณีห่ออยู่ใน key `error`
 }
 ```
 
+### `413 Payload Too Large` body ใหญ่เกิน 100 KB
+
+```json
+{
+  "error": {
+    "code": "PAYLOAD_TOO_LARGE",
+    "message": "request entity too large"
+  }
+}
+```
+
 ### `409 Conflict` อีเมลนี้สมัครแล้ว (วางแผนไว้)
 
 ```json
@@ -182,6 +193,7 @@ error ทุกกรณีห่ออยู่ใน key `error`
 | 400    | `VALIDATION_ERROR`         | ✅          |
 | 400    | `INVALID_JSON`             | ❌          |
 | 409    | `EMAIL_ALREADY_REGISTERED` | ❌          |
+| 413    | `PAYLOAD_TOO_LARGE`        | ❌          |
 | 501    | `NOT_IMPLEMENTED`          | ❌          |
 | 500    | `INTERNAL_ERROR`           | ❌          |
 

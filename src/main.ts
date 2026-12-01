@@ -1,6 +1,7 @@
 import { StandardSchemaValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { AllExceptionsFilter } from './common/filter/all-exceptions.filter.js';
 import { validationExceptionFactory } from './common/pipe/validation-exception.factory.js';
 import { AppConfigService } from './config/app-config.service.js';
 
@@ -11,6 +12,7 @@ async function bootstrap() {
       exceptionFactory: validationExceptionFactory,
     }),
   );
+  app.useGlobalFilters(new AllExceptionsFilter(app.get(HttpAdapterHost)));
   const appConfigService = app.get(AppConfigService);
   await app.listen(appConfigService.port);
 }

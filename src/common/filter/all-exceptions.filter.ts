@@ -1,0 +1,89 @@
+import {
+  type ArgumentsHost,
+  Catch,
+  type ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import { HttpAdapterHost } from '@nestjs/core';
+
+type ErrorBody = {
+  error: { code: string; message: string; details?: unknown[] };
+};
+
+@Catch()
+export class AllExceptionsFilter implements ExceptionFilter {
+  private readonly logger = new Logger(AllExceptionsFilter.name);
+
+  constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
+
+  catch(exception: unknown, host: ArgumentsHost) {
+    const { httpAdapter } = this.httpAdapterHost;
+    const status =
+      exception instanceof HttpException
+        ? exception.getStatus()
+        : HttpStatus.INTERNAL_SERVER_ERROR;
+
+    httpAdapter.reply(
+      host.switchToHttp().getResponse(),
+      this.toBody(exception, status),
+      status,
+    );
+  }
+
+  private toBody(exception: unknown, status: number): ErrorBody {
+    // Unknown errors and 500s may carry internal details: log them and
+    // answer with a generic message.
+    if (
+      !(exception instanceof HttpException) ||
+      status === HttpStatus.INTERNAL_SERVER_ERROR
+    ) {
+      this.logger.error(
+        exception instanceof Error ? exception.stack : String(exception),
+      );
+      return {
+        error: { code: 'INTERNAL_ERROR', message: 'Internal server error' },
+      };
+    }
+
+    // Express body-parser rejects malformed JSON with a SyntaxError,
+    // which Nest wraps in a BadRequestException.
+    if (exception.cause instanceof SyntaxError) {
+      return {
+        error: {
+          code: 'INVALID_JSON',
+          message: 'Request body is not valid JSON',
+        },
+      };
+    }
+
+    // Already in our format, e.g. from validationExceptionFactory.
+    const response = exception.getResponse();
+    if (isErrorBody(response)) {
+      return response;
+    }
+
+    return {
+      error: {
+        code: HttpStatus[status as HttpStatus] ?? 'HTTP_ERROR',
+        message: exception.message,
+      },
+    };
+  }
+}
+
+function isErrorBody(value: unknown): value is ErrorBody {
+  if (typeof value !== 'object' || value === null || !('error' in value)) {
+    return false;
+  }
+  const { error } = value;
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    typeof error.code === 'string' &&
+    'message' in error &&
+    typeof error.message === 'string'
+  );
+}
