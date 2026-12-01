@@ -1,5 +1,5 @@
 import { Injectable, NotImplementedException } from '@nestjs/common';
-import type { Register } from './auth.schemas.js';
+import type { Register } from './dto/register.dto.js';
 
 @Injectable()
 export class AuthService {

@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
-import { type Register, registerSchema } from './auth.schemas.js';
+import { type Register, registerSchema } from './dto/register.dto.js';
 
 @Controller('auth')
 export class AuthController {
