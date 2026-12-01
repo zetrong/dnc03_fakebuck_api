@@ -1,13 +1,9 @@
 import { z } from 'zod';
+import { emailSchema } from './email.schema.js';
 
 export const registerSchema = z.object(
   {
-    email: z
-      .string('Email is required')
-      .trim()
-      .toLowerCase()
-      .max(254, 'Email must be at most 254 characters')
-      .pipe(z.email('Invalid email address')),
+    email: emailSchema,
     password: z
       .string('Password is required')
       .min(8, 'Password must be at least 8 characters')
@@ -20,4 +16,4 @@ export const registerSchema = z.object(
   'Request body is required',
 );
 
-export type RegisterDto =z.infer<typeof registerSchema>;
+export type RegisterDto = z.infer<typeof registerSchema>;
