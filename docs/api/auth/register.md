@@ -18,7 +18,7 @@ Content-Type: application/json
 | Field      | Type   | Required | กฎ                                                          |
 | ---------- | ------ | -------- | ----------------------------------------------------------- |
 | `email`    | string | ✅       | รูปแบบอีเมลที่ถูกต้อง ระบบตัดช่องว่างหน้าหลังและแปลงเป็นตัวพิมพ์เล็กก่อนตรวจ |
-| `password` | string | ✅       | ยาว 8–72 ตัวอักษร                                             |
+| `password` | string | ✅       | ยาว 8–72 ตัวอักษร ใช้ได้เฉพาะ `A-Z` `a-z` `0-9` และ `*` `_` `!` ห้ามมีช่องว่าง |
 
 field อื่นที่ไม่อยู่ในตารางจะถูกตัดทิ้ง ไม่ทำให้ request error
 
@@ -100,7 +100,7 @@ error ทุกกรณีห่ออยู่ใน key `error`
       {
         "field": "password",
         "code": "too_small",
-        "message": "Too small: expected string to have >=8 characters"
+        "message": "Password must be at least 8 characters"
       }
     ]
   }
@@ -115,12 +115,14 @@ error ทุกกรณีห่ออยู่ใน key `error`
 
 กรณีที่อาจได้รับ:
 
-| กรณี                         | `field`              | `code`           | `message`                                            |
-| --------------------------- | -------------------- | ---------------- | ---------------------------------------------------- |
-| ไม่ส่ง `email` หรือ `password` | `email` / `password` | `invalid_type`   | `Invalid input: expected string, received undefined` |
-| อีเมลผิดรูปแบบ                 | `email`              | `invalid_format` | `Invalid email address`                              |
-| รหัสผ่านสั้นกว่า 8 ตัว            | `password`           | `too_small`      | `Too small: expected string to have >=8 characters`  |
-| รหัสผ่านยาวกว่า 72 ตัว          | `password`           | `too_big`        | `Too big: expected string to have <=72 characters`   |
+| กรณี                                          | `field`    | `code`           | `message`                                              |
+| -------------------------------------------- | ---------- | ---------------- | ------------------------------------------------------ |
+| ไม่ส่ง `email` หรือส่งมาไม่ใช่ string             | `email`    | `invalid_type`   | `Email is required`                                    |
+| อีเมลผิดรูปแบบ                                  | `email`    | `invalid_format` | `Invalid email address`                                |
+| ไม่ส่ง `password` หรือส่งมาไม่ใช่ string          | `password` | `invalid_type`   | `Password is required`                                 |
+| รหัสผ่านสั้นกว่า 8 ตัว                             | `password` | `too_small`      | `Password must be at least 8 characters`               |
+| รหัสผ่านยาวกว่า 72 ตัว                           | `password` | `too_big`        | `Password must be at most 72 characters`               |
+| รหัสผ่านมีช่องว่างหรืออักขระนอกเหนือ `A-Z` `a-z` `0-9` `*` `_` `!` | `password` | `invalid_format` | `Password may only contain A-Z, a-z, 0-9, *, _ and !` |
 
 ### `400 Bad Request` body ไม่ใช่ JSON ที่ถูกต้อง
 
