@@ -2,8 +2,6 @@
 
 เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน ได้ access token กับ refresh token กลับไป
 
-> **สถานะ:** ยังไม่ได้ทำ เอกสารนี้เป็นพฤติกรรมที่วางแผนไว้ ตอนนี้ server ยังไม่มี endpoint นี้ และจะตอบ `404 NOT_FOUND`
-
 ## Endpoint
 
 ```
@@ -53,7 +51,7 @@ field อื่นที่ไม่อยู่ในตารางจะถ�
 | Field               | Type   | หมายเหตุ                                                           |
 | ------------------- | ------ | ----------------------------------------------------------------- |
 | `data.accessToken`  | string | JWT ใช้เรียก endpoint ที่ต้องล็อกอิน                                     |
-| `data.refreshToken` | string | ใช้ขอ access token ใหม่เมื่อตัวเดิมหมดอายุ ไม่ใช่ JWT ห้ามส่งไปกับ request อื่น |
+| `data.refreshToken` | string | ใช้ขอ access token ใหม่เมื่อตัวเดิมหมดอายุ มีอายุ 15 วันนับจากตอนล็อกอิน ไม่ใช่ JWT ห้ามส่งไปกับ request อื่น |
 | `data.tokenType`    | string | เป็น `"Bearer"` เสมอ                                                |
 | `data.expiresIn`    | number | อายุของ access token เป็นวินาที นับจากตอนที่ได้รับ                         |
 
@@ -66,6 +64,8 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 เมื่อ access token หมดอายุ ให้ใช้ refresh token ขอชุดใหม่ (เอกสารของ endpoint นี้จะเขียนแยก) เก็บ refresh token ไว้ในที่ปลอดภัย เพราะใครมีก็ขอ access token ใหม่ได้จนกว่ามันจะหมดอายุหรือถูกเพิกถอน
+
+refresh token หมดอายุ 15 วันหลังจากล็อกอิน หลังจากนั้นต้องล็อกอินด้วยอีเมลและรหัสผ่านใหม่
 
 ### รูปแบบ error
 
