@@ -13,6 +13,9 @@ async function bootstrap() {
     }),
   );
   app.useGlobalFilters(new AllExceptionsFilter(app.get(HttpAdapterHost)));
+  // On SIGTERM/SIGINT, run onModuleDestroy hooks such as PrismaService's
+  // $disconnect before the process exits.
+  app.enableShutdownHooks();
   const appConfigService = app.get(AppConfigService);
   await app.listen(appConfigService.port);
 }
