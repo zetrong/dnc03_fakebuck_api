@@ -3,6 +3,7 @@ import type { User } from '../user/user.types.js';
 import { AuthService } from './auth.service.js';
 import { type LoginDto, loginSchema } from './dto/login.dto.js';
 import { type RegisterDto, registerSchema } from './dto/register.dto.js';
+import type { AuthTokens } from './token.service.js';
 
 @Controller('auth')
 export class AuthController {
@@ -18,7 +19,10 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  login(@Body({ schema: loginSchema }) body: LoginDto): Promise<never> {
-    return this.authService.login(body);
+  async login(
+    @Body({ schema: loginSchema }) body: LoginDto,
+  ): Promise<{ data: AuthTokens }> {
+    const tokens = await this.authService.login(body);
+    return { data: tokens };
   }
 }

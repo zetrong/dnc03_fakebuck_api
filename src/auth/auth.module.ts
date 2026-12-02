@@ -3,14 +3,17 @@ import { JwtModule } from '@nestjs/jwt';
 import { AppConfigModule } from '../config/app-config.module.js';
 import { AppConfigService } from '../config/app-config.service.js';
 import { HashModule } from '../hash/hash.module.js';
+import { PersistenceModule } from '../persistence/persistence.module.js';
 import { UserModule } from '../user/user.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { RefreshTokenRepository } from './refresh-token.repository.js';
 import { TokenService } from './token.service.js';
 
 @Module({
   imports: [
     HashModule,
+    PersistenceModule,
     UserModule,
     JwtModule.registerAsync({
       imports: [AppConfigModule],
@@ -21,6 +24,6 @@ import { TokenService } from './token.service.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokenService],
+  providers: [AuthService, TokenService, RefreshTokenRepository],
 })
 export class AuthModule {}

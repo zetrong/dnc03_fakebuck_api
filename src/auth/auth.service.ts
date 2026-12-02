@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable, NotImplementedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { HashService } from '../hash/hash.service.js';
 import { EmailAlreadyRegisteredError } from '../user/user.errors.js';
 import { UserService } from '../user/user.service.js';
@@ -7,6 +7,7 @@ import type { User } from '../user/user.types.js';
 import { InvalidCredentialsError } from './auth.errors.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { RegisterDto } from './dto/register.dto.js';
+import { type AuthTokens, TokenService } from './token.service.js';
 
 @Injectable()
 export class AuthService {
@@ -17,6 +18,7 @@ export class AuthService {
   constructor(
     private readonly hashService: HashService,
     private readonly userService: UserService,
+    private readonly tokenService: TokenService,
   ) {
     this.dummyPasswordHash = this.hashService.hash(randomUUID());
   }
@@ -32,11 +34,9 @@ export class AuthService {
     return this.userService.create({ email, passwordHash });
   }
 
-  async login({ email, password }: LoginDto): Promise<never> {
-    const _userId = await this.verifyCredentials(email, password);
-
-    // TODO: issue the access and refresh tokens for the user.
-    throw new NotImplementedException('Login is not implemented yet');
+  async login({ email, password }: LoginDto): Promise<AuthTokens> {
+    const userId = await this.verifyCredentials(email, password);
+    return this.tokenService.issue(userId);
   }
 
   /**
