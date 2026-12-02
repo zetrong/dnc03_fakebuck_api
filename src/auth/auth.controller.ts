@@ -6,10 +6,8 @@ import {
   HttpCode,
   HttpStatus,
   Post,
-  UseGuards,
 } from '@nestjs/common';
 import type { User } from '../user/user.types.js';
-import { AccessTokenGuard } from './access-token.guard.js';
 import { AuthService } from './auth.service.js';
 import { CurrentUser } from './current-user.decorator.js';
 import { type LoginDto, loginSchema } from './dto/login.dto.js';
@@ -18,12 +16,14 @@ import {
   refreshTokenSchema,
 } from './dto/refresh-token.dto.js';
 import { type RegisterDto, registerSchema } from './dto/register.dto.js';
+import { Public } from './public.decorator.js';
 import type { AuthTokens } from './token.service.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('register')
   async register(
     @Body({ schema: registerSchema }) body: RegisterDto,
@@ -32,6 +32,7 @@ export class AuthController {
     return { data: user };
   }
 
+  @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -41,6 +42,9 @@ export class AuthController {
     return { data: tokens };
   }
 
+  // The access token has usually expired by now; the refresh token in the
+  // body is what proves who is asking.
+  @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(
@@ -50,6 +54,8 @@ export class AuthController {
     return { data: tokens };
   }
 
+  // Public so a client whose access token expired can still log out.
+  @Public()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   logout(
@@ -59,7 +65,6 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(AccessTokenGuard)
   // Personal data: keep browsers and proxies from caching it.
   @Header('Cache-Control', 'no-store')
   me(@CurrentUser() user: User): { data: User } {
