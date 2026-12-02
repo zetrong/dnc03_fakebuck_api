@@ -1,7 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { InvalidRefreshTokenError } from './auth.errors.js';
+import {
+  InvalidAccessTokenError,
+  InvalidRefreshTokenError,
+} from './auth.errors.js';
 import { RefreshTokenRepository } from './refresh-token.repository.js';
 
 /** How long an access token lives. login.md documents it as `expiresIn`. */
@@ -88,6 +91,28 @@ export class TokenService {
       { sub: userId },
       { expiresIn: ACCESS_TOKEN_TTL_SECONDS },
     );
+  }
+
+  /**
+   * Returns the user id (`sub`) of a valid access token. Throws
+   * InvalidAccessTokenError when it is malformed, badly signed or expired.
+   * Does not check that the user still exists.
+   */
+  async verifyAccessToken(accessToken: string): Promise<string> {
+    let payload: { sub?: unknown };
+    try {
+      // Pinned to the algorithm we sign with, so a token cannot pick its own.
+      payload = await this.jwtService.verifyAsync(accessToken, {
+        algorithms: ['HS256'],
+      });
+    } catch {
+      throw new InvalidAccessTokenError();
+    }
+
+    if (typeof payload.sub !== 'string') {
+      throw new InvalidAccessTokenError();
+    }
+    return payload.sub;
   }
 
   // Only a rotated token counts as reused (even once expired), since its

@@ -19,6 +19,7 @@ const domainErrorStatuses: Record<DomainErrorCode, HttpStatus> = {
   EMAIL_ALREADY_REGISTERED: HttpStatus.CONFLICT,
   INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
   INVALID_REFRESH_TOKEN: HttpStatus.UNAUTHORIZED,
+  INVALID_ACCESS_TOKEN: HttpStatus.UNAUTHORIZED,
 };
 
 @Catch()

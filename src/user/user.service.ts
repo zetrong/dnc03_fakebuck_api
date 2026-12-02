@@ -15,6 +15,10 @@ export class UserService {
     return this.userRepository.existsByEmail(email);
   }
 
+  findById(id: string): Promise<User | null> {
+    return this.userRepository.findById(id);
+  }
+
   findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
     return this.userRepository.findCredentialsByEmail(email);
   }

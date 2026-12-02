@@ -34,6 +34,10 @@ export class UserRepository {
     return user !== null;
   }
 
+  findById(id: string): Promise<User | null> {
+    return this.prisma.user.findUnique({ where: { id }, select: userSelect });
+  }
+
   findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
     return this.prisma.user.findUnique({
       where: { email },
