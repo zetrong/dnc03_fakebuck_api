@@ -63,9 +63,9 @@ field อื่นที่ไม่อยู่ในตารางจะถ�
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
-เมื่อ access token หมดอายุ ให้ใช้ refresh token ขอชุดใหม่ (เอกสารของ endpoint นี้จะเขียนแยก) เก็บ refresh token ไว้ในที่ปลอดภัย เพราะใครมีก็ขอ access token ใหม่ได้จนกว่ามันจะหมดอายุหรือถูกเพิกถอน
+เมื่อ access token หมดอายุ ให้ใช้ refresh token ขอชุดใหม่ที่ [refresh](./refresh.md) เก็บ refresh token ไว้ในที่ปลอดภัย เพราะใครมีก็ขอ access token ใหม่ได้จนกว่ามันจะหมดอายุหรือถูกเพิกถอน
 
-refresh token หมดอายุ 15 วันหลังจากล็อกอิน หลังจากนั้นต้องล็อกอินด้วยอีเมลและรหัสผ่านใหม่
+refresh token หมดอายุ 15 วันหลังจากที่ได้รับ ถ้าไม่ได้ใช้ refresh ภายใน 15 วัน ต้องล็อกอินด้วยอีเมลและรหัสผ่านใหม่ ออกจากระบบด้วย [logout](./logout.md)
 
 ### รูปแบบ error
 
