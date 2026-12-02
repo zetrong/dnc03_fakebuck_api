@@ -8,3 +8,12 @@ export class InvalidCredentialsError extends DomainError {
     super('Invalid email or password');
   }
 }
+
+/** Same error whether the refresh token is unknown, expired or revoked. */
+export class InvalidRefreshTokenError extends DomainError {
+  readonly code = 'INVALID_REFRESH_TOKEN';
+
+  constructor() {
+    super('Invalid or expired refresh token');
+  }
+}

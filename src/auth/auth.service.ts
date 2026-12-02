@@ -6,6 +6,7 @@ import { UserService } from '../user/user.service.js';
 import type { User } from '../user/user.types.js';
 import { InvalidCredentialsError } from './auth.errors.js';
 import type { LoginDto } from './dto/login.dto.js';
+import type { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import type { RegisterDto } from './dto/register.dto.js';
 import { type AuthTokens, TokenService } from './token.service.js';
 
@@ -37,6 +38,14 @@ export class AuthService {
   async login({ email, password }: LoginDto): Promise<AuthTokens> {
     const userId = await this.verifyCredentials(email, password);
     return this.tokenService.issue(userId);
+  }
+
+  refresh({ refreshToken }: RefreshTokenDto): Promise<AuthTokens> {
+    return this.tokenService.rotate(refreshToken);
+  }
+
+  logout({ refreshToken }: RefreshTokenDto): Promise<void> {
+    return this.tokenService.revoke(refreshToken);
   }
 
   /**

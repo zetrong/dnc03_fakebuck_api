@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { InvalidRefreshTokenError } from './auth.errors.js';
 import { RefreshTokenRepository } from './refresh-token.repository.js';
 
 /** How long an access token lives. login.md documents it as `expiresIn`. */
@@ -45,6 +46,28 @@ export class TokenService {
       tokenType: 'Bearer',
       expiresIn: ACCESS_TOKEN_TTL_SECONDS,
     };
+  }
+
+  /**
+   * Revokes the refresh token and issues a new pair for its user, so each
+   * refresh token works once. Throws InvalidRefreshTokenError when the
+   * token is unknown, expired or already revoked.
+   */
+  async rotate(refreshToken: string): Promise<AuthTokens> {
+    const userId = await this.refreshTokenRepository.revokeIfActive(
+      this.hashRefreshToken(refreshToken),
+    );
+    if (!userId) {
+      throw new InvalidRefreshTokenError();
+    }
+    return this.issue(userId);
+  }
+
+  /** Revokes the refresh token. Does nothing if it is already unusable. */
+  async revoke(refreshToken: string): Promise<void> {
+    await this.refreshTokenRepository.revokeIfActive(
+      this.hashRefreshToken(refreshToken),
+    );
   }
 
   /** A JWT whose `sub` is the user's id. */

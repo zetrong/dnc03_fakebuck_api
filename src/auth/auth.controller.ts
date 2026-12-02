@@ -2,6 +2,10 @@ import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import type { User } from '../user/user.types.js';
 import { AuthService } from './auth.service.js';
 import { type LoginDto, loginSchema } from './dto/login.dto.js';
+import {
+  type RefreshTokenDto,
+  refreshTokenSchema,
+} from './dto/refresh-token.dto.js';
 import { type RegisterDto, registerSchema } from './dto/register.dto.js';
 import type { AuthTokens } from './token.service.js';
 
@@ -24,5 +28,22 @@ export class AuthController {
   ): Promise<{ data: AuthTokens }> {
     const tokens = await this.authService.login(body);
     return { data: tokens };
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(
+    @Body({ schema: refreshTokenSchema }) body: RefreshTokenDto,
+  ): Promise<{ data: AuthTokens }> {
+    const tokens = await this.authService.refresh(body);
+    return { data: tokens };
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  logout(
+    @Body({ schema: refreshTokenSchema }) body: RefreshTokenDto,
+  ): Promise<void> {
+    return this.authService.logout(body);
   }
 }
