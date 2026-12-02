@@ -34,6 +34,9 @@ model RefreshToken {
   tokenHash String    @unique @map("token_hash")
   expiresAt DateTime  @map("expires_at") @db.Timestamptz
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  // Set together with revokedAt when the token was spent on a refresh (not
+  // on logout), so reusing it later can be told apart as possible theft.
+  rotatedAt DateTime? @map("rotated_at") @db.Timestamptz
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

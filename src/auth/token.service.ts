@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InvalidRefreshTokenError } from './auth.errors.js';
 import { RefreshTokenRepository } from './refresh-token.repository.js';
@@ -9,6 +9,12 @@ export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
 /** How long a refresh token lives: 15 days. */
 export const REFRESH_TOKEN_TTL_SECONDS = 15 * 24 * 60 * 60;
+
+/**
+ * How long after a refresh token was rotated its reuse is still taken for
+ * a race (two tabs refreshing at once) rather than theft: just a 401.
+ */
+export const REUSE_GRACE_PERIOD_SECONDS = 10;
 
 /** What login answers with, inside `data`. */
 export type AuthTokens = {
@@ -20,6 +26,8 @@ export type AuthTokens = {
 
 @Injectable()
 export class TokenService {
+  private readonly logger = new Logger(TokenService.name);
+
   constructor(
     private readonly jwtService: JwtService,
     private readonly refreshTokenRepository: RefreshTokenRepository,
@@ -52,12 +60,16 @@ export class TokenService {
    * Revokes the refresh token and issues a new pair for its user, so each
    * refresh token works once. Throws InvalidRefreshTokenError when the
    * token is unknown, expired or already revoked.
+   *
+   * A token that was already rotated and comes back after the grace period
+   * was most likely stolen, so every refresh token of its user is revoked
+   * too: whoever holds one, thief or user, has to log in again.
    */
   async rotate(refreshToken: string): Promise<AuthTokens> {
-    const userId = await this.refreshTokenRepository.revokeIfActive(
-      this.hashRefreshToken(refreshToken),
-    );
+    const tokenHash = this.hashRefreshToken(refreshToken);
+    const userId = await this.refreshTokenRepository.rotateIfActive(tokenHash);
     if (!userId) {
+      await this.revokeAllIfReused(tokenHash);
       throw new InvalidRefreshTokenError();
     }
     return this.issue(userId);
@@ -75,6 +87,27 @@ export class TokenService {
     return this.jwtService.signAsync(
       { sub: userId },
       { expiresIn: ACCESS_TOKEN_TTL_SECONDS },
+    );
+  }
+
+  // Only a rotated token counts as reused (even once expired), since its
+  // owner already holds its replacement. Unknown tokens, tokens revoked by
+  // logout and tokens that merely expired are just a 401.
+  private async revokeAllIfReused(tokenHash: string): Promise<void> {
+    const token = await this.refreshTokenRepository.findRotated(tokenHash);
+    if (!token) {
+      return;
+    }
+
+    const secondsSinceRotation =
+      (Date.now() - token.rotatedAt.getTime()) / 1000;
+    if (secondsSinceRotation < REUSE_GRACE_PERIOD_SECONDS) {
+      return;
+    }
+
+    await this.refreshTokenRepository.revokeAllForUser(token.userId);
+    this.logger.warn(
+      `Refresh token reused ${Math.round(secondsSinceRotation)}s after rotation; revoked all refresh tokens of user ${token.userId}`,
     );
   }
 
