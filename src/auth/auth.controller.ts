@@ -1,5 +1,19 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import type { User } from '../user/user.types.js';
+import {
+  AccessTokenGuard,
+  type AuthenticatedRequest,
+} from './access-token.guard.js';
 import { AuthService } from './auth.service.js';
 import { type LoginDto, loginSchema } from './dto/login.dto.js';
 import {
@@ -45,5 +59,14 @@ export class AuthController {
     @Body({ schema: refreshTokenSchema }) body: RefreshTokenDto,
   ): Promise<void> {
     return this.authService.logout(body);
+  }
+
+  @Get('me')
+  @UseGuards(AccessTokenGuard)
+  // Personal data: keep browsers and proxies from caching it.
+  @Header('Cache-Control', 'no-store')
+  me(@Req() request: AuthenticatedRequest): { data: User } {
+    // AccessTokenGuard already loaded the user for this request.
+    return { data: request.user };
   }
 }
