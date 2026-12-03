@@ -1,6 +1,6 @@
 # Plan: เพื่อน (ฝั่ง API)
 
-> **สถานะ:** กำลัง implement (ขั้น 1–3 เสร็จ ต่อไปขั้น 4)
+> **สถานะ:** ฝั่ง API เสร็จแล้ว (ขั้น 1–11) docs อยู่ใน `docs/api/friends/` ต่อไปฝั่ง web (ขั้น 12–14)
 >
 > ส่วนของ web จะเขียนแยกใน repo web ที่ `docs/plans/friends.md` เมื่อฝั่ง API เสร็จ (ร่างไว้ใน [ส่วนของ web](#ส่วนของ-web))
 
@@ -161,21 +161,21 @@ model Friendship {
   - ทดสอบ: `prisma migrate status`, ดู SQL ที่ได้, tsc
 - [x] **3. โครง module** `nest g module/controller/service friend`, repository ว่าง, types, errors + code ในตาราง status, params schema, `toPair`
   - ทดสอบ: tsc, lint, app boot ได้
-- [ ] **4. `POST /friends/requests/:userId`** ส่งคำขอ
+- [x] **4. `POST /friends/requests/:userId`** ส่งคำขอ
   - ทดสอบ: 201, ส่งซ้ำ 409, ส่งหาตัวเอง 400, userId ไม่มีจริง 404
-- [ ] **5. `GET /friends/status/:userId`** ทำต่อจากส่งคำขอทันที เพื่อใช้เช็กผลในขั้นถัดไป
+- [x] **5. `GET /friends/status/:userId`** ทำต่อจากส่งคำขอทันที เพื่อใช้เช็กผลในขั้นถัดไป
   - ทดสอบ: A เห็น `OUTGOING_REQUEST`, B เห็น `INCOMING_REQUEST`, คนอื่นเห็น `NONE`
-- [ ] **6. `DELETE /friends/requests/:userId`** ยกเลิกคำขอ
+- [x] **6. `DELETE /friends/requests/:userId`** ยกเลิกคำขอ
   - ทดสอบ: 204 แล้วสถานะเป็น `NONE`, ยกเลิกซ้ำ 404
-- [ ] **7. `POST /friends/requests/:userId/accept`** ยอมรับ
+- [x] **7. `POST /friends/requests/:userId/accept`** ยอมรับ
   - ทดสอบ: 200 สถานะ `FRIENDS` ทั้งคู่, คนส่งกด accept เอง 404, ส่งคำขออีก 409 `ALREADY_FRIENDS`
-- [ ] **8. `POST /friends/requests/:userId/reject`** ปฏิเสธ
+- [x] **8. `POST /friends/requests/:userId/reject`** ปฏิเสธ
   - ทดสอบ: 204 แล้วสถานะเป็น `NONE`, ส่งใหม่ได้
-- [ ] **9. `DELETE /friends/:userId`** เลิกเป็นเพื่อน
+- [x] **9. `DELETE /friends/:userId`** เลิกเป็นเพื่อน
   - ทดสอบ: 204, ทำซ้ำ 404 `FRIENDSHIP_NOT_FOUND`, คำขอที่ยัง `PENDING` ใช้ endpoint นี้ไม่ได้
-- [ ] **10. `UserSummaryDto` + `GET /friends/requests/incoming` และ `/outgoing`**
+- [x] **10. `UserSummaryDto` + `GET /friends/requests/incoming` และ `/outgoing`**
   - ทดสอบ: แต่ละฝั่งเห็นคำขอของตัวเองถูกทิศ เรียงใหม่สุดก่อน ไม่มีอีเมล
-- [ ] **11. `GET /friends/of/:userId`**
+- [x] **11. `GET /friends/of/:userId`**
   - ทดสอบ: เห็นเฉพาะ `ACCEPTED`, ดูของคนอื่นได้, userId ไม่มีจริง 404
 
 ## ส่วนของ web
