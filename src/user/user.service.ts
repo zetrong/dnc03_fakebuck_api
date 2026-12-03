@@ -12,8 +12,10 @@ export type CreateUserInput = {
   passwordHash: string;
 };
 
+type ImageKind = 'profile' | 'cover';
+
 /** Each user has one image of each kind; a new upload replaces the old one. */
-function imagePublicId(userId: string, kind: 'profile' | 'cover'): string {
+function imagePublicId(userId: string, kind: ImageKind): string {
   return `fakebuck/users/${userId}/${kind}`;
 }
 
@@ -53,16 +55,33 @@ export class UserService {
     return this.userRepository.create(input);
   }
 
+  /** See updateImage. */
+  updateProfileImage(userId: string, file: ImageFile): Promise<User> {
+    return this.updateImage(userId, 'profile', file);
+  }
+
+  /** See updateImage. */
+  updateCoverImage(userId: string, file: ImageFile): Promise<User> {
+    return this.updateImage(userId, 'cover', file);
+  }
+
   /**
-   * Uploads the image, replacing the user's current one, and saves its URL.
-   * Throws ImageUploadFailedError when the upload fails; the saved URL is
-   * then left unchanged.
+   * Uploads the image, replacing the user's current one of that kind, and
+   * saves its URL. Throws ImageUploadFailedError when the upload fails; the
+   * saved URL is then left unchanged.
    */
-  async updateProfileImage(userId: string, file: ImageFile): Promise<User> {
+  private async updateImage(
+    userId: string,
+    kind: ImageKind,
+    file: ImageFile,
+  ): Promise<User> {
     const { url } = await this.imageStorage.upload(
       file,
-      imagePublicId(userId, 'profile'),
+      imagePublicId(userId, kind),
     );
-    return this.userRepository.updateImages(userId, { profileImageUrl: url });
+    return this.userRepository.updateImages(
+      userId,
+      kind === 'profile' ? { profileImageUrl: url } : { coverImageUrl: url },
+    );
   }
 }
