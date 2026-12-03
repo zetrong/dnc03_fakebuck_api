@@ -5,7 +5,12 @@ export type DomainErrorCode =
   | 'INVALID_REFRESH_TOKEN'
   | 'INVALID_ACCESS_TOKEN'
   | 'USER_NOT_FOUND'
-  | 'IMAGE_UPLOAD_FAILED';
+  | 'IMAGE_UPLOAD_FAILED'
+  | 'CANNOT_FRIEND_SELF'
+  | 'FRIEND_REQUEST_NOT_FOUND'
+  | 'FRIENDSHIP_NOT_FOUND'
+  | 'FRIEND_REQUEST_ALREADY_EXISTS'
+  | 'ALREADY_FRIENDS';
 
 /**
  * A business rule was broken. Knows nothing about HTTP: the
