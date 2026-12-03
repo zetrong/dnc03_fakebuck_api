@@ -4,7 +4,8 @@ export type DomainErrorCode =
   | 'INVALID_CREDENTIALS'
   | 'INVALID_REFRESH_TOKEN'
   | 'INVALID_ACCESS_TOKEN'
-  | 'USER_NOT_FOUND';
+  | 'USER_NOT_FOUND'
+  | 'IMAGE_UPLOAD_FAILED';
 
 /**
  * A business rule was broken. Knows nothing about HTTP: the
@@ -15,8 +16,8 @@ export type DomainErrorCode =
 export abstract class DomainError extends Error {
   abstract readonly code: DomainErrorCode;
 
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = new.target.name;
   }
 }
