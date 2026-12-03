@@ -23,7 +23,9 @@ model User {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
-  refreshTokens RefreshToken[]
+  refreshTokens         RefreshToken[]
+  friendshipsAsUserLow  Friendship[]   @relation("FriendshipUserLow")
+  friendshipsAsUserHigh Friendship[]   @relation("FriendshipUserHigh")
 
   @@map("users")
 }
@@ -43,4 +45,37 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+
+  @@map("friendship_status")
+}
+
+// One row per pair of users, whoever asked: A→B and B→A land on the same
+// (userLowId, userHighId), so the unique key stops duplicates even when
+// both ask at once. Rejecting, cancelling and unfriending delete the row.
+// The migration adds CHECKs that Prisma can't express:
+// user_low_id < user_high_id and requester_id IN (user_low_id, user_high_id).
+model Friendship {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  // The smaller of the two user ids.
+  userLowId   String           @map("user_low_id") @db.Uuid
+  // The larger of the two user ids.
+  userHighId  String           @map("user_high_id") @db.Uuid
+  // Who sent the request: userLowId or userHighId.
+  requesterId String           @map("requester_id") @db.Uuid
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  acceptedAt  DateTime?        @map("accepted_at") @db.Timestamptz
+
+  userLow  User @relation("FriendshipUserLow", fields: [userLowId], references: [id], onDelete: Cascade)
+  userHigh User @relation("FriendshipUserHigh", fields: [userHighId], references: [id], onDelete: Cascade)
+
+  // Also serves lookups by userLowId; the index below covers userHighId.
+  @@unique([userLowId, userHighId])
+  @@index([userHighId])
+  @@map("friendships")
 }
