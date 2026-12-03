@@ -150,7 +150,7 @@ model Friendship {
 
 ### Docs
 
-หนึ่งไฟล์ต่อ endpoint ใน `docs/api/friends/` ใช้ layout เดียวกับ `docs/api/users/get-user.md` เขียนตอนเริ่มขั้นของ endpoint นั้นด้วยสถานะ "ออกแบบแล้ว ยังไม่ได้ implement" แล้วเปลี่ยนเป็น "ใช้งานได้แล้ว" หลังผู้ใช้ทดสอบ
+หนึ่งไฟล์ต่อ endpoint ใน `docs/api/friends/` ใช้ layout เดียวกับ `docs/api/users/get-user.md` เขียนตอนเริ่มขั้นของ endpoint นั้นด้วยสถานะ "ออกแบบแล้ว ยังไม่ได้ implement" แล้วเปลี่ยนเป็น "ใช้งานได้แล้ว" หลังผู้ใช้ทดสอบ (รอบนี้ทำขั้น 4–11 ในรอบเดียว จึงเขียน docs หลัง implement และตั้ง "ใช้งานได้แล้ว" เลย ดู [ผลการ implement](#ผลการ-implement-ฝั่ง-api))
 
 ## ลำดับการ implement
 
@@ -177,6 +177,60 @@ model Friendship {
   - ทดสอบ: แต่ละฝั่งเห็นคำขอของตัวเองถูกทิศ เรียงใหม่สุดก่อน ไม่มีอีเมล
 - [x] **11. `GET /friends/of/:userId`**
   - ทดสอบ: เห็นเฉพาะ `ACCEPTED`, ดูของคนอื่นได้, userId ไม่มีจริง 404
+
+## ผลการ implement (ฝั่ง API)
+
+เสร็จวันที่ 2026-12-03 ขั้น 4–11 ทำต่อกันในรอบเดียวตามที่ผู้ใช้ขอ
+
+### Commits
+
+| ขั้น | Commit | เรื่อง |
+|---|---|---|
+| 1 | `194dae9` | plan นี้ |
+| 2 | `3aabdc5` | ตาราง `friendships` + migration |
+| 3 | `4d82f61` | โครง `src/friend/` |
+| 4–11 | `d087eff` | 9 endpoint |
+| 4–11 | `b3768c8` | docs ของ 9 endpoint |
+
+### ที่ได้
+
+- Migration `20261203081910_create_friendships_table` มี CHECK ที่เขียนเอง 2 ตัว: `friendships_user_order_check` และ `friendships_requester_in_pair_check` ตรวจแล้วว่า `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma` ว่าง (Prisma ไม่เห็น CHECK เป็นความต่าง)
+- Docs ใน `docs/api/friends/`:
+
+| Endpoint | ไฟล์ |
+|---|---|
+| `POST /friends/requests/:userId` | `send-request.md` |
+| `DELETE /friends/requests/:userId` | `cancel-request.md` |
+| `POST /friends/requests/:userId/accept` | `accept-request.md` |
+| `POST /friends/requests/:userId/reject` | `reject-request.md` |
+| `DELETE /friends/:userId` | `unfriend.md` |
+| `GET /friends/status/:userId` | `get-status.md` |
+| `GET /friends/requests/incoming` | `list-incoming-requests.md` |
+| `GET /friends/requests/outgoing` | `list-outgoing-requests.md` |
+| `GET /friends/of/:userId` | `list-friends.md` |
+
+### ตัดสินใจระหว่าง implement
+
+- `FriendRepository.createRequest` คืน `null` เมื่อชน unique แทนการโยน error ให้ service อ่านแถวเดิมแล้วเลือก 409 เอง (repository ไม่ต้องรู้จัก domain error)
+- `listOutgoingRequests` กรองแค่ `requesterId` ไม่ต้องใส่ `OR` ของคู่ เพราะ CHECK รับประกันว่าคนส่งอยู่ในคู่เสมอ
+- เรียงลำดับ: incoming/outgoing ตาม `createdAt` ใหม่สุดก่อน รายการเพื่อนตาม `acceptedAt` ทุกตัวใช้ `id` (uuid v7) ตัดสินเมื่อเวลาเท่ากัน
+- cancel, accept, reject, unfriend ไม่เช็กว่าอีกฝ่ายมีอยู่จริง id ที่ไม่มีได้ 404 ของ endpoint นั้นแทน `USER_NOT_FOUND` (ตรงกับตาราง Responses และเขียนไว้ใน docs)
+- Docs ตั้งสถานะ "ใช้งานได้แล้ว" ทันทีหลังทดสอบด้วย curl ครบ ไม่ได้รอผู้ใช้ทดสอบ เพราะทำขั้น 4–11 ในรอบเดียว
+- Docs ของ 8 endpoint หลังใช้ตารางสรุป error แล้วอ้างรูปแบบ error ไปที่ `send-request.md` ไม่เขียน JSON ทุกกรณีซ้ำ
+
+### ผลการทดสอบ
+
+ทดสอบด้วย curl กับ api ที่ :8000 ด้วยผู้ใช้ทดสอบ A–D แล้วลบทิ้ง (แถวใน `friendships` ลบตามด้วย cascade ตรวจแล้วว่าตารางว่าง)
+
+- ทุกกรณีใน [ลำดับทดสอบครบวงจร](#การทดสอบ) ผ่าน รวมถึง: ไม่มี token → 401 ทุก route, userId ไม่ใช่ UUID → 400 `VALIDATION_ERROR` field `userId` code `invalid_format`, คำขอของอีกฝ่ายใช้ cancel ไม่ได้ (404), ยอมรับ/ปฏิเสธซ้ำ → 404, `Cache-Control: no-store` ใน GET
+- รายการ: incoming/outgoing ถูกทิศ เรียงใหม่สุดก่อน, รายการเพื่อนไม่รวมคำขอที่ค้างอยู่, คนอื่นดูรายการเพื่อนได้, `user` มีแค่ `id`, `displayName`, `profileImageUrl`
+- กดพร้อมกัน: C→D กับ D→C ส่งพร้อมกัน 10 รอบ ได้ `201` หนึ่งตัวกับ `409` หนึ่งตัวทุกรอบ ไม่มี 500
+- CHECK: insert แถวที่ low > high หรือ requester ไม่อยู่ในคู่ถูก Postgres ปฏิเสธ
+
+### ข้อจำกัดที่รู้อยู่
+
+- รายการยังไม่มี pagination
+- อีกฝ่ายถูกลบระหว่าง `getById` กับ `create` → FK error เป็น 500 (เกิดยากมาก)
 
 ## ส่วนของ web
 
