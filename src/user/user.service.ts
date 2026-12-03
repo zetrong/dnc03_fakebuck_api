@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { UserNotFoundError } from './user.errors.js';
 import { UserRepository } from './user.repository.js';
 import type { User, UserCredentials } from './user.types.js';
 
@@ -17,6 +18,18 @@ export class UserService {
 
   findById(id: string): Promise<User | null> {
     return this.userRepository.findById(id);
+  }
+
+  /**
+   * Throws UserNotFoundError when no user has the id. The id must be a
+   * UUID: Postgres rejects anything else on a uuid column.
+   */
+  async getById(id: string): Promise<User> {
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw new UserNotFoundError();
+    }
+    return user;
   }
 
   findCredentialsByEmail(email: string): Promise<UserCredentials | null> {

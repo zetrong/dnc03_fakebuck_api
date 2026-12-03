@@ -20,6 +20,7 @@ const domainErrorStatuses: Record<DomainErrorCode, HttpStatus> = {
   INVALID_CREDENTIALS: HttpStatus.UNAUTHORIZED,
   INVALID_REFRESH_TOKEN: HttpStatus.UNAUTHORIZED,
   INVALID_ACCESS_TOKEN: HttpStatus.UNAUTHORIZED,
+  USER_NOT_FOUND: HttpStatus.NOT_FOUND,
 };
 
 @Catch()

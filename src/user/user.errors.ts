@@ -7,3 +7,11 @@ export class EmailAlreadyRegisteredError extends DomainError {
     super('Email already registered');
   }
 }
+
+export class UserNotFoundError extends DomainError {
+  readonly code = 'USER_NOT_FOUND';
+
+  constructor() {
+    super('User not found');
+  }
+}

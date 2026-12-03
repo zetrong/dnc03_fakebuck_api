@@ -3,7 +3,8 @@ export type DomainErrorCode =
   | 'EMAIL_ALREADY_REGISTERED'
   | 'INVALID_CREDENTIALS'
   | 'INVALID_REFRESH_TOKEN'
-  | 'INVALID_ACCESS_TOKEN';
+  | 'INVALID_ACCESS_TOKEN'
+  | 'USER_NOT_FOUND';
 
 /**
  * A business rule was broken. Knows nothing about HTTP: the
