@@ -21,4 +21,16 @@ export class AppConfigService {
       secret: this.configService.get('JWT_SECRET', { infer: true }),
     };
   }
+
+  get cloudinary() {
+    return {
+      cloudName: this.configService.get('CLOUDINARY_CLOUD_NAME', {
+        infer: true,
+      }),
+      apiKey: this.configService.get('CLOUDINARY_API_KEY', { infer: true }),
+      apiSecret: this.configService.get('CLOUDINARY_API_SECRET', {
+        infer: true,
+      }),
+    };
+  }
 }
