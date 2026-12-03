@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
+import { type UserDto, toUserDto } from '../user/dto/user.dto.js';
 import type { User } from '../user/user.types.js';
 import { AuthService } from './auth.service.js';
 import { CurrentUser } from './current-user.decorator.js';
@@ -27,9 +28,9 @@ export class AuthController {
   @Post('register')
   async register(
     @Body({ schema: registerSchema }) body: RegisterDto,
-  ): Promise<{ data: User }> {
+  ): Promise<{ data: UserDto }> {
     const user = await this.authService.register(body);
-    return { data: user };
+    return { data: toUserDto(user) };
   }
 
   @Public()
@@ -67,8 +68,8 @@ export class AuthController {
   @Get('me')
   // Personal data: keep browsers and proxies from caching it.
   @Header('Cache-Control', 'no-store')
-  me(@CurrentUser() user: User): { data: User } {
+  me(@CurrentUser() user: User): { data: UserDto } {
     // AccessTokenGuard already loaded the user for this request.
-    return { data: user };
+    return { data: toUserDto(user) };
   }
 }
