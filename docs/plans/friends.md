@@ -1,6 +1,6 @@
 # Plan: เพื่อน (ฝั่ง API)
 
-> **สถานะ:** กำลัง implement (ขั้น 1–2 เสร็จ ต่อไปขั้น 3)
+> **สถานะ:** กำลัง implement (ขั้น 1–3 เสร็จ ต่อไปขั้น 4)
 >
 > ส่วนของ web จะเขียนแยกใน repo web ที่ `docs/plans/friends.md` เมื่อฝั่ง API เสร็จ (ร่างไว้ใน [ส่วนของ web](#ส่วนของ-web))
 
@@ -159,7 +159,7 @@ model Friendship {
 - [x] **1. Plan** ไฟล์นี้
 - [x] **2. Schema + migration** enum, model, back-relation ใน `User`, CHECK constraints, generate client
   - ทดสอบ: `prisma migrate status`, ดู SQL ที่ได้, tsc
-- [ ] **3. โครง module** `nest g module/controller/service friend`, repository ว่าง, types, errors + code ในตาราง status, params schema, `toPair`
+- [x] **3. โครง module** `nest g module/controller/service friend`, repository ว่าง, types, errors + code ในตาราง status, params schema, `toPair`
   - ทดสอบ: tsc, lint, app boot ได้
 - [ ] **4. `POST /friends/requests/:userId`** ส่งคำขอ
   - ทดสอบ: 201, ส่งซ้ำ 409, ส่งหาตัวเอง 400, userId ไม่มีจริง 404
