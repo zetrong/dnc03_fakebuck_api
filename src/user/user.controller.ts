@@ -7,6 +7,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
   IMAGE_MAX_SIZE_BYTES,
   parseImageFilePipe,
@@ -17,6 +18,7 @@ import {
   userIdParamsSchema,
 } from './dto/user-id-params.dto.js';
 import { UserService } from './user.service.js';
+import type { User } from './user.types.js';
 
 @Controller('users')
 export class UserController {
@@ -30,16 +32,21 @@ export class UserController {
     return { data: toPublicUserDto(user) };
   }
 
-  // TEMPORARY (step 3): echoes the parsed file until the upload is wired in.
+  // TEMPORARY (step 4): answers with the uploaded URL until it is saved.
   @Put('me/profile-image')
   @UseInterceptors(
     FileInterceptor('image', {
       limits: { fileSize: IMAGE_MAX_SIZE_BYTES, files: 1 },
     }),
   )
-  updateProfileImage(
+  async updateProfileImage(
+    @CurrentUser() user: User,
     @UploadedFile(parseImageFilePipe('image')) file: Express.Multer.File,
-  ): { data: { mimeType: string; size: number } } {
-    return { data: { mimeType: file.mimetype, size: file.size } };
+  ): Promise<{ data: { url: string } }> {
+    const url = await this.userService.updateProfileImage(user.id, {
+      buffer: file.buffer,
+      mimeType: file.mimetype,
+    });
+    return { data: { url } };
   }
 }
