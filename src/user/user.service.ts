@@ -54,14 +54,15 @@ export class UserService {
   }
 
   /**
-   * TEMPORARY (step 4): uploads and returns the URL without saving it.
-   * Throws ImageUploadFailedError when the upload fails.
+   * Uploads the image, replacing the user's current one, and saves its URL.
+   * Throws ImageUploadFailedError when the upload fails; the saved URL is
+   * then left unchanged.
    */
-  async updateProfileImage(userId: string, file: ImageFile): Promise<string> {
+  async updateProfileImage(userId: string, file: ImageFile): Promise<User> {
     const { url } = await this.imageStorage.upload(
       file,
       imagePublicId(userId, 'profile'),
     );
-    return url;
+    return this.userRepository.updateImages(userId, { profileImageUrl: url });
   }
 }

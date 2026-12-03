@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { isUniqueConstraintError } from '../persistence/prisma.errors.js';
 import { PrismaService } from '../persistence/prisma.service.js';
 import { EmailAlreadyRegisteredError } from './user.errors.js';
-import type { User, UserCredentials } from './user.types.js';
+import type {
+  UpdateUserImagesData,
+  User,
+  UserCredentials,
+} from './user.types.js';
 
 export type CreateUserData = {
   email: string;
@@ -55,5 +59,13 @@ export class UserRepository {
       }
       throw error;
     }
+  }
+
+  updateImages(id: string, data: UpdateUserImagesData): Promise<User> {
+    return this.prisma.user.update({
+      where: { id },
+      data,
+      select: userSelect,
+    });
   }
 }

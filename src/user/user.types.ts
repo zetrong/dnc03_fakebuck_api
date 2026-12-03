@@ -9,6 +9,12 @@ export type User = {
   updatedAt: Date;
 };
 
+/** Image URLs to set. A field left out keeps its current value. */
+export type UpdateUserImagesData = {
+  profileImageUrl?: string;
+  coverImageUrl?: string;
+};
+
 /** What login needs to check a password. Never send it to clients. */
 export type UserCredentials = {
   id: string;

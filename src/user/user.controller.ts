@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Header,
   Param,
   Put,
   UploadedFile,
@@ -17,6 +18,7 @@ import {
   type UserIdParamsDto,
   userIdParamsSchema,
 } from './dto/user-id-params.dto.js';
+import { toUserDto, type UserDto } from './dto/user.dto.js';
 import { UserService } from './user.service.js';
 import type { User } from './user.types.js';
 
@@ -32,8 +34,8 @@ export class UserController {
     return { data: toPublicUserDto(user) };
   }
 
-  // TEMPORARY (step 4): answers with the uploaded URL until it is saved.
   @Put('me/profile-image')
+  @Header('Cache-Control', 'no-store')
   @UseInterceptors(
     FileInterceptor('image', {
       limits: { fileSize: IMAGE_MAX_SIZE_BYTES, files: 1 },
@@ -42,11 +44,11 @@ export class UserController {
   async updateProfileImage(
     @CurrentUser() user: User,
     @UploadedFile(parseImageFilePipe('image')) file: Express.Multer.File,
-  ): Promise<{ data: { url: string } }> {
-    const url = await this.userService.updateProfileImage(user.id, {
+  ): Promise<{ data: UserDto }> {
+    const updated = await this.userService.updateProfileImage(user.id, {
       buffer: file.buffer,
       mimeType: file.mimetype,
     });
-    return { data: { url } };
+    return { data: toUserDto(updated) };
   }
 }
